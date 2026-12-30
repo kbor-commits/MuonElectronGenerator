@@ -1301,19 +1301,27 @@ G4float MuonElectronGenerator::ChooseEnergy(G4float* eln)
 
 G4float MuonElectronGenerator::ChooseTheReyna()
 {
-  G4float x = RNGenerator.genrand_real();
-  // iif >> x;
+  // theReyNorm[j] is the cumulative probability at the UPPER edge of bin j,
+  // ThetaReyna(j+1) (see ReynaVariables()), so bin j spans
+  // ThetaReyna(j)..ThetaReyna(j+1).  Earlier versions interpolated one bin
+  // too low, which made every sampled angle 0.1 deg too small.
+  G4float x;
+  do {
+    x = RNGenerator.genrand_real();
+    // iif >> x;
+  } while (x >= theReyNorm[N_ZANG-1]);   // x rounded up to 1: draw again
 
-  for (int j=1; j<N_ZANG; j++)
+  for (int j=0; j<N_ZANG; j++)
     {
       if(x < theReyNorm[j]) {
-	G4float thet=ThetaReyna(j-1)+
-	  (ThetaReyna(j)-ThetaReyna(j-1))*(x-theReyNorm[j-1])/(theReyNorm[j]-theReyNorm[j-1]);
+	const G4double lo = (j == 0) ? 0. : theReyNorm[j-1];
+	G4float thet=ThetaReyna(j)+
+	  (ThetaReyna(j+1)-ThetaReyna(j))*(x-lo)/(theReyNorm[j]-lo);
 	return thet;
       }
     }
 
-  return ThetaReyna(0);
+  return ThetaReyna(N_ZANG-1);   // not reached
 }
 
 G4float MuonElectronGenerator::ChooseTheta()
