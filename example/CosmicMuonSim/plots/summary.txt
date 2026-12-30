@@ -1,8 +1,8 @@
-recipe             N   <p> GeV/c   median p  <theta> deg  mu+/mu-
-Reyna        1000000       6.254      2.518        33.65    1.221
-Blanpied     1000000       5.156      2.134        33.99    1.221
-Chris        1000000       3.846      1.456        33.65    1.221
-Jokisch      1000000      24.837     11.131        33.99    1.221
-Haruo        1000000       7.050      2.652        33.65    1.221
+recipe             N   <p> GeV/c   median p  <theta> deg     +-  expected  mu+/mu-
+Reyna        1000000       6.265      2.521       33.751  0.016    33.750    1.221
+Blanpied     1000000       5.173      2.140       34.493  0.016    34.489    1.221
+Chris        1000000       3.883      1.458       33.751  0.016    33.750    1.221
+Jokisch      1000000      25.293     11.140       34.493  0.016    34.489    1.221
+Haruo        1000000       7.052      2.656       33.751  0.016    33.750    1.221
 
-Reyna: 999407/1000000 primaries reached the scoring plane
+Reyna: 999394/1000000 primaries reached the scoring plane

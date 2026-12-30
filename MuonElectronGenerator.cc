@@ -6,10 +6,11 @@
 //                              v 1.3 2011/07/20 by KBor
 //                              v 1.4 2012/08/29 by KBor
 //				v 1.5 2013/04/26 by KBor
+//				v 1.6 2026/12/30 by KBor (see README.md)
 //
 // Recent versions include multiple recipes to generate muon spectrum
 // instead of single recipe by Blanpied
-// The otehr recipes include:
+// The other recipes include:
 // Reyna - Zenith spectrum from PDG modified by Reyna's method
 // Jokisch - 75 deg Jokisch et al. (PR D19, 5, 1368, 1979) spectrum
 // Haruo - Jokisch (75 deg) spectrum transformed to LA altitude 2200 m
@@ -59,7 +60,6 @@
 
 #include "MuonElectronGenerator.hh"
 #include <cmath>
-#include <cstring>
 #include <iomanip>
 #include "G4SystemOfUnits.hh"
 #include "G4PhysicalConstants.hh"
@@ -176,10 +176,12 @@ void MuonElectronGenerator::GenerateMuon(string selector)
     energy_mu = ChooseEnergy(theta_mu);
   }
   else if( selector == "Jokisch" ) {
+    SelectTable75(selector);
     theta_mu = ChooseTheta(Tnorm);
     energy_mu = ChooseJokEnergy((G4int)75);
   }
   else if( selector == "Haruo" ) {
+    SelectTable75(selector);
     theta_mu = ChooseTheReyna()/Deg_to_Rad;
     energy_mu = ChooseJokEnergy((const G4float)theta_mu);
   }
@@ -194,7 +196,7 @@ void MuonElectronGenerator::GenerateMuon(string selector)
 	else { G4cout << "Unknown recipe, I don't know what to do" << G4endl;
 		G4cout << "Will throw vertical monoenergetic muons now" << G4endl;
 		theta_mu = 0.; 
-		energy_mu = 3.*GeV;
+		energy_mu = 3.;   // GeV/c
 	}
 
   if( LIST_OUT ) {
@@ -230,6 +232,7 @@ void MuonElectronGenerator::GenerateMuon(string selector, G4float theta)
     energy_mu = ChooseEnergy(theta);
   }
   else if( selector == "Jokisch" || selector == "Haruo") {
+    SelectTable75(selector);
     energy_mu = ChooseJokEnergy((const G4float)theta);
   }
   else if( selector == "Reyna" ) {
@@ -240,7 +243,7 @@ void MuonElectronGenerator::GenerateMuon(string selector, G4float theta)
         }
         else { G4cout << "Unknown recipe, I don't know what to do" << G4endl;
                 G4cout << "Will throw monoenergetic muons now" << G4endl;
-                energy_mu = 3.*GeV;
+                energy_mu = 3.;   // GeV/c
         }
 
   if( LIST_OUT ) {
@@ -277,7 +280,7 @@ void MuonElectronGenerator::GenerateMuon75()
   if( LIST_OUT ) {
     oof.setf(ios::fixed);
     oof << setw(10) << setprecision(4) << energy_mu
-	<< setw(10) << theta_mu/Deg_to_Rad << G4endl;
+	<< setw(10) << theta_mu << G4endl;
   }
   //    G4float mass = (G4float)muon->GetPDGMass();
   //    energy_mu = energy_mu - mass;
@@ -287,6 +290,8 @@ void MuonElectronGenerator::GenerateMuon75()
 /* modified by KBor March 6, 2012 */
 /* generate muon spectrum according to Reyna recipe */
 /* hep-ph/0604145 */
+/* NOTE: unlike the other functions this one leaves the zenith angle in RADIANS */
+/* (kept for existing callers); GenerateMuon("Reyna") returns degrees */
 void MuonElectronGenerator::GenerateReynaMuon()
 {
   G4ParticleTable* particleTable = G4ParticleTable::GetParticleTable();
@@ -323,7 +328,7 @@ void MuonElectronGenerator::GenerateCosmic()
   G4String particleName;
   const G4float EMu_Fraction = 1.; // fraction of electrons relative to muons
 
-  G4int i = (int)((1.+EMu_Fraction)*RNGenerator.genrand_real());
+  G4float i = (G4float)((1.+EMu_Fraction)*RNGenerator.genrand_real());
 
   // only +/- muons:
   // G4int i = (int)(RNGenerator.genrand_real());
@@ -486,9 +491,7 @@ void MuonElectronGenerator::GenerateCosmic(string selector)
 // Added by KBor April 2012
 void MuonElectronGenerator::SetRecipe(string selector)
 {
-  static char r[10];
-  strcpy( r, selector.c_str());
-  recipe = (string)r;
+  recipe = selector;
   cout << "Spectrum according to " << recipe << " recipe" << endl;
 }
 
@@ -498,12 +501,12 @@ void MuonElectronGenerator::SetRecipe(string selector)
 /* modified by KBor 08/29/2012 */
 void MuonElectronGenerator::SetVariables()
 {
-  energy_mu = 3.*GeV;
+  energy_mu = 3.;   // GeV/c
   theta_mu = 0.;
   recipe = "Blanpied";
   Nel_bins=CalcElVariables();
-  if(!ReadVariables("tnorm.list", "enorm.list")) {
-	CalcVariables(); ReadVariables("tnorm.list", "enorm.list");
+  if(!ReadVariables("tnorm_v1.6.list", "enorm.list")) {
+	CalcVariables(); ReadVariables("tnorm_v1.6.list", "enorm.list");
 	}
   SetReyna();
   ReadJoks();
@@ -516,12 +519,12 @@ void MuonElectronGenerator::SetVariables()
 /* modified by KBor 08/29/2012 */
 void MuonElectronGenerator::SetVariables(string recipe_selector)
 {
-  energy_mu = 3.*GeV;
+  energy_mu = 3.;   // GeV/c
   theta_mu = 0.;
   recipe = recipe_selector;
   Nel_bins=CalcElVariables();
-  if(!ReadVariables("tnorm.list", "enorm.list")) {
-        CalcVariables(); ReadVariables("tnorm.list", "enorm.list");
+  if(!ReadVariables("tnorm_v1.6.list", "enorm.list")) {
+        CalcVariables(); ReadVariables("tnorm_v1.6.list", "enorm.list");
         }
   // Reyna angle table is needed by the Reyna, Haruo and Chris recipes (all use ChooseTheReyna())
   SetReyna();
@@ -531,6 +534,15 @@ void MuonElectronGenerator::SetVariables(string recipe_selector)
   return;
 }
 
+
+// The Jokisch and Haruo recipes share the arrays E75 and ELN75: load the
+// table of the recipe in use, whatever recipe the constructor was given
+void MuonElectronGenerator::SelectTable75(const string& selector)
+{
+  if( table75 == selector ) return;
+  if( selector == "Haruo" ) ReadHaruo();
+  else ReadJoks();
+}
 
 // KBor 3/6/2012::
 // we prefer here to read data from file,
@@ -669,21 +681,22 @@ void MuonElectronGenerator::CalcVariables()
   of.unsetf(ios::fixed);
   of.close();
 
-  // Integrate.Variable sumT is over dE and dtheta
-  // Variable SigmaT is over dE
-  //  SigmaT[0]=0.;
-  for(int j=1; j<N_ENERGY; j++)
+  // Integrate. Flux[i] is the integral over energy at the angle theta[i], times
+  // sin(theta). SigmaT[i] is its integral over the bin that ENDS at theta[i]
+  // (trapezoidal rule, zero at theta=0). Versions before 1.6 used the value at
+  // the upper edge of each bin, which made the angles about 0.5 deg too small.
+  G4double Flux, FluxPrev=0., thetaPrev=0.;
+  for (i=0; i<N_ANGLES; i++)
     {
-      SigmaT[0]=SigmaT[0]+(Sigma[0][j-1]+Sigma[0][j])*(E[j]-E[j-1])*
-	sin(theta[0]/57.3)*theta[0]*Pi;
-    }
-  for (i=1; i<N_ANGLES; i++)
-    {
+      Flux=0.;
       for(int j=1; j<N_ENERGY; j++)
 	{
-	  SigmaT[i]=SigmaT[i]+(Sigma[i][j-1]+Sigma[i][j])*(E[j]-E[j-1])*
-	    sin(theta[i]/57.3)*(theta[i]-theta[i-1])*Pi;
+	  Flux+=((G4double)Sigma[i][j-1]+Sigma[i][j])*(E[j]-E[j-1]);
 	}
+      Flux*=sin(theta[i]*Deg_to_Rad);
+      SigmaT[i]=0.5*(FluxPrev+Flux)*(theta[i]-thetaPrev);
+      FluxPrev=Flux;
+      thetaPrev=theta[i];
     }
 
   G4double sumT=0.;
@@ -694,7 +707,7 @@ void MuonElectronGenerator::CalcVariables()
 
   // Normalized SigmaT values
   // Tnorm is the function to choose angle in random. It goes from 0 to 1.
-  of.open("tnorm.list");
+  of.open("tnorm_v1.6.list");
   of.setf(ios::fixed);
 
   G4float tint=0.;
@@ -782,8 +795,9 @@ G4int MuonElectronGenerator::CalcElVariables()
   for(i = 0; i <N_ANGLES; i++)
     {
       theta[i]=1.*(i+1);
-      diff[i]=(cos((i+1)/57.3)*cos((i+1)/57.3))*sin((i+1)/57.3);
-      sumd+=diff[i];
+      diff[i]=pow(cos((i+1)*Deg_to_Rad),2)*sin((i+1)*Deg_to_Rad);
+      // integral over the bin that ends at theta[i], trapezoidal rule
+      sumd+=0.5*(diff[i]+(i>0 ? diff[i-1] : 0.));
       TElnorm[i]=sumd;
     }
   for(i = 0; i <N_ANGLES; i++)
@@ -948,7 +962,7 @@ G4int MuonElectronGenerator::ReadReyna(G4String file1)
 // files "file1" and "file2" are supposed to contain necessary data
 // in required format
 // these files are created by CalcVariables() function
-// as "tnorm.list" and "enorm.list"
+// as "tnorm_v1.6.list" and "enorm.list"
 G4int MuonElectronGenerator::ReadVariables(G4String file1, G4String file2)
 {
   ifstream eth_integral;
@@ -1033,6 +1047,7 @@ G4float MuonElectronGenerator::ChooseEnergy(G4float thet)
     {
       if( thet < Th[j] ) break;
     }
+  if( j == N_ENGLES ) j = N_ENGLES-1;
 
   float x = RNGenerator.genrand_real();
   G4float enex;
@@ -1081,13 +1096,15 @@ G4float MuonElectronGenerator::ChooseChrisEnergy(const G4float theta)
   G4double l1, l2, al;
   G4float ENprev=0., ENnext=1.;
 
-  if( EC[0] != (G4float)0.05 ) { 
-	G4cout << "EC[0] = " << EC[0] << G4endl; ReadChris();
-	}
-  float x = RNGenerator.genrand_real();
+  if( !chrisLoaded ) ReadChris();
+  float x;
+  do x = RNGenerator.genrand_real(); while( x >= 1.f );   // the tail needs x < 1
   G4float enex;
 
-  for (jj=1; jj<N_EC; jj++)
+  // the cumulative spectrum starts at 0: linear in the first bin
+  if( x < ELNC[1] ) return EC[0] + (EC[1]-EC[0])*x/ELNC[1];
+
+  for (jj=2; jj<N_EC; jj++)
     {
       ENnext = ELNC[jj];
       if( x < ENnext )
@@ -1141,12 +1158,16 @@ G4float MuonElectronGenerator::ChooseJokEnergy(const G4int itheta75)
 
   if( itheta75 != 75 ) return 0.;  // only works for angle == 75 degrees
 
-  if( E75[0] != 1. ) ReadJoks();
+  if( table75.empty() ) ReadJoks();
 
-  float x = RNGenerator.genrand_real();
+  float x;
+  do x = RNGenerator.genrand_real(); while( x >= 1.f );   // the tail needs x < 1
   G4float enex;
 
-  for (jj=1; jj<N_E75; jj++)
+  // the cumulative spectrum starts at 0: linear in the first bin
+  if( x < ELN75[1] ) return E75[0] + (E75[1]-E75[0])*x/ELN75[1];
+
+  for (jj=2; jj<N_E75; jj++)
     {
       ENnext = ELN75[jj];
       if( x < ENnext )
@@ -1264,6 +1285,7 @@ G4float MuonElectronGenerator::ChooseEnergy(G4float* eln)
     {
       if( theta_mu < Th[j] ) break;
     }
+  if( j == N_ENGLES ) j = N_ENGLES-1;
 
   float x = RNGenerator.genrand_real();
   G4float enex;
@@ -1326,37 +1348,26 @@ G4float MuonElectronGenerator::ChooseTheReyna()
 
 G4float MuonElectronGenerator::ChooseTheta()
 {
-  G4float x = RNGenerator.genrand_real();
-  // iif >> x;
-
-  for (int j=1; j<N_ANGLES; j++)
-    {
-      if(x < Tnorm[j]) {
-	G4float thet=theta[j-1]+
-	  (theta[j]-theta[j-1])*(x-Tnorm[j-1])/(Tnorm[j]-Tnorm[j-1]);
-	return thet;
-      }
-    }
-
-  return theta[0];
+  return ChooseTheta(Tnorm);
 }
 
+// tnorm[j] is the cumulative probability at theta[j] (degrees), the upper edge
+// of bin j; the first bin starts at 0
 G4float MuonElectronGenerator::ChooseTheta(G4float* tnorm)
 {
-  G4float x = RNGenerator.genrand_real();
-  // iif >> x;
+  G4double x;
+  do {
+    x = RNGenerator.genrand_real();
+    // iif >> x;
+  } while (x >= tnorm[N_ANGLES-1]);
 
-  for (int j=1; j<N_ANGLES; j++)
-    {
-      if(x < *(tnorm+j)) {
-	G4float thet=theta[j-1]+
-	  (theta[j]-theta[j-1])*(x - (*(tnorm+j-1)))/
-	  ( (*(tnorm+j)) - (*(tnorm+j-1)));
-	return thet;
-      }
-    }
+  // the density rises linearly from 0 in the first bin
+  if(x < tnorm[0]) return theta[0]*sqrt(x/tnorm[0]);
 
-  return theta[0];
+  int j=1;
+  while(x >= tnorm[j]) j++;
+  return theta[j-1]+
+    (theta[j]-theta[j-1])*(x-tnorm[j-1])/(tnorm[j]-tnorm[j-1]);
 }
 
 void MuonElectronGenerator::CalculateCoeff()
@@ -1454,10 +1465,19 @@ void MuonElectronGenerator::ReadChris()
     EC[i] = sqrt(data[3*i]*data[3*(i-1)]);
     sint += data[3*i - 2]*(EC[i]-EC[i-1]);
     ELNC[i] = sint;
-  } EC[N_EC-1] = data[3*(N_EC-1)];
-    sint += data[3*N_EC-2]*(EC[N_EC-1]-EC[N_EC-2]);
-    ELNC[N_EC-1] = sint;
-  for (i=0; i<N_EC; i++) { ELNC[i] /= 1.001*sint;
+  }
+  // last bin: up to the last point of the table
+  const G4float pe = data[3*(N_EC-2)], pl = data[3*(N_EC-1)];
+  const G4float fe = data[3*(N_EC-2)+1], fl = data[3*(N_EC-1)+1];
+  const G4float edge = sqrt(pe*pl);
+  EC[N_EC-1] = pl;
+  sint += fe*(edge-EC[N_EC-2]) + fl*(pl-edge);
+  ELNC[N_EC-1] = sint;
+  ELNC[0] = 0.;
+  // above it: power law with integral index 1/0.57, see ChooseChrisEnergy()
+  sint += 0.57*fl*pl;
+  chrisLoaded = true;
+  for (i=0; i<N_EC; i++) { ELNC[i] /= sint;
     G4cout << EC[i] << " " << ELNC[i] << G4endl;
   }
   return;
@@ -1510,10 +1530,19 @@ void MuonElectronGenerator::ReadHaruo()
     E75[i] = sqrt(data[2*i]*data[2*(i-1)]);
     sint += data[2*i - 1]*(E75[i]-E75[i-1]);
     ELN75[i] = sint;
-  } E75[N_E75-1] = data[2*(N_E75-2)];
-    sint += data[2*N_E75-1]*(E75[N_E75-1]-E75[N_E75-2]);
-    ELN75[N_E75-1] = sint;
-  for (i=0; i<N_E75; i++) { ELN75[i] /= 1.001*sint;
+  }
+  // last bin: up to the last point of the table
+  const G4float pe = data[2*(N_E75-2)], pl = data[2*(N_E75-1)];
+  const G4float fe = data[2*(N_E75-2)+1], fl = data[2*(N_E75-1)+1];
+  const G4float edge = sqrt(pe*pl);
+  E75[N_E75-1] = pl;
+  sint += fe*(edge-E75[N_E75-2]) + fl*(pl-edge);
+  ELN75[N_E75-1] = sint;
+  ELN75[0] = 0.;
+  // above it: power law with integral index 1/0.57, see ChooseJokEnergy()
+  sint += 0.57*fl*pl;
+  table75 = "Haruo";
+  for (i=0; i<N_E75; i++) { ELN75[i] /= sint;
     G4cout << E75[i] << " " << ELN75[i] << G4endl;
   }
   return;
@@ -1566,10 +1595,19 @@ void MuonElectronGenerator::ReadJoks()
     E75[i] = sqrt(data[2*i]*data[2*(i-1)]);
     sint += data[2*i - 1]*(E75[i]-E75[i-1]);
     ELN75[i] = sint;
-  } E75[N_E75-1] = data[2*(N_E75-2)];
-    sint += data[2*N_E75-1]*(E75[N_E75-1]-E75[N_E75-2]);
-    ELN75[N_E75-1] = sint;
-  for (i=0; i<N_E75; i++) { ELN75[i] /= 1.001*sint;
+  }
+  // last bin: up to the last point of the table
+  const G4float pe = data[2*(N_E75-2)], pl = data[2*(N_E75-1)];
+  const G4float fe = data[2*(N_E75-2)+1], fl = data[2*(N_E75-1)+1];
+  const G4float edge = sqrt(pe*pl);
+  E75[N_E75-1] = pl;
+  sint += fe*(edge-E75[N_E75-2]) + fl*(pl-edge);
+  ELN75[N_E75-1] = sint;
+  ELN75[0] = 0.;
+  // above it: power law with integral index 1/0.57, see ChooseJokEnergy()
+  sint += 0.57*fl*pl;
+  table75 = "Jokisch";
+  for (i=0; i<N_E75; i++) { ELN75[i] /= sint;
     G4cout << E75[i] << " " << ELN75[i] << G4endl;
   }
   return;
