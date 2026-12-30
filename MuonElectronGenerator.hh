@@ -2,6 +2,7 @@
 //
 // $Id: MuonElectronGenerator.hh, ver.1.4 08/29/2012 $
 // 				  ver.1.5 04/26/2013
+// 				  ver.1.6 12/30/2026
 // --------------------------------------------------------------
 //
 
@@ -90,6 +91,7 @@ private:
   virtual void ReadJoks();
   virtual void ReadHaruo();
   virtual void ReadChris();
+  void SelectTable75(const string& selector);
   virtual void ReynaVariables();
 
   G4ParticleDefinition* muel;
@@ -98,6 +100,8 @@ private:
   ofstream oof;
   ifstream iif;
   string recipe;
+  string table75;            /* recipe whose spectrum is in E75, ELN75 */
+  bool chrisLoaded = false;
 
   MT_Random RNGenerator;
   G4int Nel_bins;

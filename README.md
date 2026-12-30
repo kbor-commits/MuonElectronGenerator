@@ -8,10 +8,11 @@ Cosmic ray generator for GEANT4
 //                              v 1.3 2011/07/20 by KBor
 //                              v 1.4 2012/08/29 by KBor
 //                              v 1.5 2013/04/26 by KBor
+//                              v 1.6 2026/12/30 by KBor
 //
 // Recent versions include multiple recipes to generate muon spectrum
 // instead of single recipe by Blanpied
-// The otehr recipes include:
+// The other recipes include:
 // Reyna - Zenith spectrum from PDG modified by Reyna's method
 // Jokisch - 75 deg Jokisch et al. (PR D19, 5, 1368, 1979) spectrum
 // Haruo - Jokisch (75 deg) spectrum transformed to LA altitude 2200 m
@@ -75,6 +76,24 @@ according to one of several recipes:
 | `Haruo`    | cos³θ·sinθ                        | Jokisch 75° spectrum transformed to 2200 m, scaled with θ |
 
 Cumulative tables are computed on first use and cached as `*.list` files in the working directory.
+
+### Changes in version 1.6
+
+- `Reyna`, `Haruo`, `Chris`: zenith angles were 0.1° too small (index error in `ChooseTheReyna()`).
+- `Blanpied`, `Jokisch`, electrons: zenith angles were about 0.5° too small, and none were below 0.5°
+  (the angle table was summed with the value at the upper edge of each 1° bin; it is now integrated with
+  the trapezoidal rule). The table is cached under a new name, `tnorm_v1.6.list`, so that old files are not read.
+- `Jokisch`, `Haruo`, `Chris`: muons in the lowest momentum bin all had the same momentum; the last bin used
+  the wrong flux value; the normalisation of the tail above the table is now derived from the table.
+- `GenerateMuon("Haruo")` uses the Haruo spectrum whatever recipe the constructor was given.
+- `GenerateCosmic()` returned only mu- and e-; it now returns both charges.
+- An unknown recipe gave 3 TeV/c instead of 3 GeV/c muons.
+- New: `example/SlabScattering` (multiple scattering in slabs). The plots of `example/CosmicMuonSim` were
+  remade and are compared with the expected angular distributions.
+
+Units: `GenerateMuon()` and `GenerateCosmic()` give the zenith angle in degrees. `ChooseTheReyna()` and
+`GenerateReynaMuon()` use radians. `GenerateCosmic(recipe, theta)` applies `theta` to muons only; the
+angle of electrons is sampled.
 
 ## Minimal usage
 
