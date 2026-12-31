@@ -68,7 +68,6 @@
 #include "G4ParticleDefinition.hh"
 #include "Randomize.hh"
 
-#include "assert.h"
 
 int LIST_OUT=1;
 
@@ -142,9 +141,8 @@ MuonElectronGenerator::~MuonElectronGenerator()
 void MuonElectronGenerator::RunMuonElectronGen()
 {
   // default particle kinematics
-  string selector="";
   SetVariables();
-  GenerateCosmic(selector);
+  GenerateCosmic();
 }
 
 void MuonElectronGenerator::GenerateMuon()
@@ -371,121 +369,19 @@ void MuonElectronGenerator::GenerateCosmic()
   //    energy_mu = energy_mu - mass;
 }
 
-/* modified by KBor Feb 4, 2009 */
-/* modified/renamed by KBor Apr, 2012 */
-/* modified by JoPerry/KBor Apr 2013 */
-void MuonElectronGenerator::GenerateCosmic(string recipe, G4float theta)
+// electrons and positrons only (50:50), independent of the muon recipe;
+// zenith angle in degrees, momentum in GeV/c
+void MuonElectronGenerator::GenerateElectron()
 {
-  G4ParticleTable* particleTable = G4ParticleTable::GetParticleTable();
-  G4String particleName;
-  const G4float EMu_Fraction = 1.; // fraction of electrons relative to muons
-
-  G4float i = (G4float)((1.+EMu_Fraction)*RNGenerator.genrand_real());
-
-  if (i < 1.) {
-    GenerateMuon(recipe, theta);
-  }
-  else {
-    if( i < 1.+(EMu_Fraction/2.) ) {
-      muel = particleTable->FindParticle(particleName="e-");
-    }
-    else {
-      muel = particleTable->FindParticle(particleName="e+");
-    }
-    theta_mu = ChooseTheta(TElnorm);
-    energy_mu = ChooseElEnergy();
-  }
+  const G4bool negative = RNGenerator.genrand_real() < 0.5;
+  muel = G4ParticleTable::GetParticleTable()->FindParticle(negative ? "e-" : "e+");
+  theta_mu = ChooseTheta(TElnorm);
+  energy_mu = ChooseElEnergy();
 
   if( LIST_OUT ) {
-    oof.setf(ios::fixed);
-    oof << setw(10) << setprecision(4) << energy_mu
+    oof << fixed << setw(10) << setprecision(4) << energy_mu
 	<< setw(10) << theta_mu << G4endl;
   }
-}
-
-
-
-/* modified by KBor Feb 4, 2009 */
-/* string selector is added by John Perry */
-void MuonElectronGenerator::GenerateCosmic(string selector)
-{
-  G4ParticleTable* particleTable = G4ParticleTable::GetParticleTable();
-  G4String particleName;
-  const G4float EMu_Fraction = 0.5; // fraction of electrons relative to muons
-
-  //G4float i = (float)((1.+EMu_Fraction)*RNGenerator.genrand_real());
-  G4float i = (float)RNGenerator.genrand_real();
-
-  if (selector=="m")
-    {
-      // only +/- muons:
-      //G4float i = (float)RNGenerator.genrand_real();
-      if( i < (0.5) ) {
-	muel = particleTable->FindParticle(particleName="mu-");
-      }
-      else {
-	muel = particleTable->FindParticle(particleName="mu+");
-      }
-		theta_mu = ChooseTheta(Tnorm);
-		// KBor - July 11, 2011 - this looks like a hack to generate muon spectrum for zenith angle only  
-		// energy_mu = ChooseEnergy(&ELN[0][0]);
-		energy_mu = ChooseEnergy( theta_mu);
-    }
-  else if (selector=="e")
-    {
-      //only +/- electrons:
-      //G4float i = (float)RNGenerator.genrand_real();
-      if( i < (0.5 ) ) {
-	muel = particleTable->FindParticle(particleName="e-");
-      }
-      else {
-	muel = particleTable->FindParticle(particleName="e+");
-      }
-      theta_mu = ChooseTheta(TElnorm);
-      energy_mu = ChooseElEnergy();
-
-    }
-
-  else if (selector=="b")
-    {
-      // both +/- muons and electrons:
-      if(i>EMu_Fraction)
-	{
-	  if( i > (0.5*(1.0+EMu_Fraction)) ) {
-	    muel = particleTable->FindParticle(particleName="mu-");
-	  }
-	  else {
-	    muel = particleTable->FindParticle(particleName="mu+");
-	  }
-		theta_mu = ChooseTheta(Tnorm);
-		// KBor - July 11, 2011 - this looks like a hack to generate muon spectrum for zenith angle only  
-		// energy_mu = ChooseEnergy(&ELN[0][0]);
-		energy_mu = ChooseEnergy( theta_mu);
-	}
-      else
-	{
-	  if( i < (0.5*EMu_Fraction ) ) {
-	    muel = particleTable->FindParticle(particleName="e-");
-	  }
-	  else {
-	    muel = particleTable->FindParticle(particleName="e+");
-	  }
-	  theta_mu = ChooseTheta(TElnorm);
-	  energy_mu = ChooseElEnergy();
-	}
-    }
-  else
-    assert(0);
-
-  //    theta_mu = ChooseTheta()*Deg_to_Rad;
-  //    energy_mu = 1000.*ChooseEnergy(theta_mu);
-  if( LIST_OUT ) {
-    oof.setf(ios::fixed);
-    oof << setw(10) << setprecision(4) << energy_mu
-	<< setw(10) << theta_mu << G4endl;
-  }
-  //    G4float mass = (G4float)muon->GetPDGMass();
-  //    energy_mu = energy_mu - mass;
 }
 
 // Added by KBor April 2012

@@ -87,13 +87,15 @@ Cumulative tables are computed on first use and cached as `*.list` files in the 
   the wrong flux value; the normalisation of the tail above the table is now derived from the table.
 - `GenerateMuon("Haruo")` uses the Haruo spectrum whatever recipe the constructor was given.
 - `GenerateCosmic()` returned only mu- and e-; it now returns both charges.
+- Added `GenerateElectron()` (electrons and positrons only). Removed `GenerateCosmic(selector)` and
+  `GenerateCosmic(recipe, theta)`: use `GenerateMuon(recipe)` or `GenerateMuon(recipe, theta)` for muons,
+  `GenerateElectron()` for electrons and `GenerateCosmic()` for both. Removed the unused files `Reyna.cc`, `Reyna.h`.
 - An unknown recipe gave 3 TeV/c instead of 3 GeV/c muons.
 - New: `example/SlabScattering` (multiple scattering in slabs). The plots of `example/CosmicMuonSim` were
   remade and are compared with the expected angular distributions.
 
-Units: `GenerateMuon()` and `GenerateCosmic()` give the zenith angle in degrees. `ChooseTheReyna()` and
-`GenerateReynaMuon()` use radians. `GenerateCosmic(recipe, theta)` applies `theta` to muons only; the
-angle of electrons is sampled.
+Units: `GenerateMuon()`, `GenerateElectron()` and `GenerateCosmic()` give the zenith angle in degrees.
+`ChooseTheReyna()` and `GenerateReynaMuon()` use radians.
 
 ## Minimal usage
 
@@ -129,3 +131,11 @@ mkdir build && cd build && cmake .. && make
 
 Note: `PrimaryGeneratorAction.cc` in the repository root is an experiment-specific example (needs ROOT
 and `container`); it is not used by `example/CosmicMuonSim`.
+
+## Acknowledgements and licence
+
+The generator was written by Konstantin N. Borozdin. He thanks Chris Morris, Gary Blanpied, John Perry,
+Haruo Miyadera, Zarija Lukić, Matt Durham and Dan Poulson, who as collaborators helped him to develop it.
+
+`MT_Random.cc` contains the Mersenne Twister code of M. Matsumoto and T. Nishimura, distributed under its
+own BSD-style licence (see the file). Everything else is released under CC0 1.0 (see `LICENSE`).
