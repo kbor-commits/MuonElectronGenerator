@@ -141,8 +141,7 @@ private:
     void GenerateMuon(string selector);
     void GenerateMuon(string selector, G4float theta);
     void GenerateMuon();
-    void GenerateCosmic(string selector);
-    void GenerateCosmic(string selector, G4float theta);
+    void GenerateElectron();
     void GenerateCosmic();
 };
 
