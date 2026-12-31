@@ -89,7 +89,8 @@ Cumulative tables are computed on first use and cached as `*.list` files in the 
 - `GenerateCosmic()` returned only mu- and e-; it now returns both charges.
 - Added `GenerateElectron()` (electrons and positrons only). Removed `GenerateCosmic(selector)` and
   `GenerateCosmic(recipe, theta)`: use `GenerateMuon(recipe)` or `GenerateMuon(recipe, theta)` for muons,
-  `GenerateElectron()` for electrons and `GenerateCosmic()` for both. Removed the unused files `Reyna.cc`, `Reyna.h`.
+  `GenerateElectron()` for electrons and `GenerateCosmic()` for both. Removed the unused files `Reyna.cc`, `Reyna.h`,
+  `PrimaryGeneratorAction.cc`, `PrimaryGeneratorAction.hh`, `container.cc` and `container.h`.
 - An unknown recipe gave 3 TeV/c instead of 3 GeV/c muons.
 - New: `example/SlabScattering` (multiple scattering in slabs). The plots of `example/CosmicMuonSim` were
   remade and are compared with the expected angular distributions.
@@ -128,9 +129,6 @@ mkdir build && cd build && cmake .. && make
 ![Momentum spectrum](example/CosmicMuonSim/plots/Reyna_momentum_spectrum.png)
 ![Angular distribution](example/CosmicMuonSim/plots/Reyna_angular_distribution.png)
 ![Recipe comparison](example/CosmicMuonSim/plots/recipe_comparison.png)
-
-Note: `PrimaryGeneratorAction.cc` in the repository root is an experiment-specific example (needs ROOT
-and `container`); it is not used by `example/CosmicMuonSim`.
 
 ## Acknowledgements and licence
 
